@@ -3,17 +3,9 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useFinanceStore } from '@/store/useFinanceStore'
 import { useTransactions } from '@/hooks/useTransactions'
 import type { Transaction, Category } from '@/types'
-import { formatCurrency, cn } from '@/lib/utils'
-import { format } from 'date-fns'
-
-const CATEGORIES: Category[] = [
-    'Income', 'Food', 'Transport', 'Bills', 'Entertainment', 'Other'
-]
-
-const categoryEmoji: Record<string, string> = {
-    Income: '💵', Food: '🍔', Transport: '🚗',
-    Bills: '🧾', Entertainment: '🎬', Other: '📦',
-}
+import { cn, formatDate } from '@/lib/utils'
+import { CATEGORIES, categoryEmoji } from '@/lib/constants'
+import TransactionAmount from '@/components/TransactionAmount'
 
 interface Props {
     onEdit: (t: Transaction) => void
@@ -86,7 +78,7 @@ export default function TransactionList({ onEdit }: Props) {
                                 <div className="min-w-0">
                                     <p className="text-sm font-medium text-gray-800 truncate">{t.title}</p>
                                     <p className="text-xs text-gray-400">
-                                        {t.category} · {format(new Date(t.date), 'dd MMM yyyy')}
+                                        {t.category} · {formatDate(t.date)}
                                     </p>
                                     {t.note && (
                                         <p className="text-xs text-gray-400 italic truncate">{t.note}</p>
@@ -96,12 +88,7 @@ export default function TransactionList({ onEdit }: Props) {
 
                             {/* Right */}
                             <div className="flex items-center gap-2 flex-shrink-0">
-                                <span className={cn(
-                                    'text-sm font-semibold',
-                                    t.type === 'income' ? 'text-green-600' : 'text-red-500'
-                                )}>
-                                    {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
-                                </span>
+                                <TransactionAmount type={t.type} amount={t.amount} />
 
                                 <button
                                     onClick={() => onEdit(t)}

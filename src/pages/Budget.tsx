@@ -1,11 +1,7 @@
 import { useFinanceStore } from '@/store/useFinanceStore'
 import { formatCurrency, cn } from '@/lib/utils'
+import { categoryEmoji } from '@/lib/constants'
 import type { Category } from '@/types'
-
-const categoryEmoji: Record<string, string> = {
-    Food: '🍔', Transport: '🚗', Bills: '🧾',
-    Entertainment: '🎬', Other: '📦',
-}
 
 export default function Budget() {
     const budgets = useFinanceStore((s) => s.budgets)

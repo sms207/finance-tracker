@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useFinanceStore } from '@/store/useFinanceStore'
+import { sortByDateDesc } from '@/lib/utils'
 import type { Category } from '@/types'
 
 export function useTransactions() {
@@ -10,14 +11,13 @@ export function useTransactions() {
     const [month, setMonth] = useState<string>('All')   // e.g. "2025-06"
 
     const filtered = useMemo(() => {
-        return transactions
-            .filter((t) => {
-                const matchSearch = t.title.toLowerCase().includes(search.toLowerCase())
-                const matchCategory = category === 'All' || t.category === category
-                const matchMonth = month === 'All' || t.date.startsWith(month)
-                return matchSearch && matchCategory && matchMonth
-            })
-            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        const matches = transactions.filter((t) => {
+            const matchSearch = t.title.toLowerCase().includes(search.toLowerCase())
+            const matchCategory = category === 'All' || t.category === category
+            const matchMonth = month === 'All' || t.date.startsWith(month)
+            return matchSearch && matchCategory && matchMonth
+        })
+        return sortByDateDesc(matches)
     }, [transactions, search, category, month])
 
     // Unique months derived from transactions for dropdown
