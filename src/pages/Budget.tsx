@@ -44,9 +44,13 @@ export default function Budget() {
                                         type="number"
                                         value={b.limit}
                                         min={0}
-                                        onChange={(e) =>
-                                            setBudget(b.category as Category, Number(e.target.value))
-                                        }
+                                        onChange={(e) => {
+                                            // Number('') is NaN; fall back to 0 so a
+                                            // cleared field doesn't corrupt the limit
+                                            // and break the progress bar math.
+                                            const next = Number(e.target.value)
+                                            setBudget(b.category as Category, Number.isFinite(next) && next >= 0 ? next : 0)
+                                        }}
                                         className="w-24 border rounded px-2 py-0.5 text-xs text-right focus:outline-none focus:ring-1 focus:ring-indigo-400"
                                     />
                                 </div>

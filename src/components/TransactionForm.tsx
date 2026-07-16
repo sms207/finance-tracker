@@ -26,6 +26,7 @@ export default function TransactionForm({ onClose, editData }: Props) {
   const [category, setCategory] = useState<Category>('Food')
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0])
   const [note, setNote] = useState('')
+  const [error, setError] = useState<string | null>(null)
 
   // Populated fields when editing
   useEffect(() => {
@@ -59,21 +60,47 @@ export default function TransactionForm({ onClose, editData }: Props) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || !amount || isNaN(Number(amount))) return
+    setError(null)
+
+    // Validate instead of silently bailing out, so the user gets feedback.
+    if (!title.trim()) {
+      setError('Please enter a title.')
+      return
+    }
+    const parsedAmount = Number(amount)
+    if (!amount || isNaN(parsedAmount)) {
+      setError('Please enter a valid amount.')
+      return
+    }
+    if (parsedAmount <= 0) {
+      setError('Amount must be greater than zero.')
+      return
+    }
+    const parsedDate = new Date(date)
+    if (isNaN(parsedDate.getTime())) {
+      setError('Please enter a valid date.')
+      return
+    }
 
     const data = {
       title: title.trim(),
-      amount: Number(amount),
+      amount: parsedAmount,
       type,
       category,
-      date: new Date(date).toISOString(),
+      date: parsedDate.toISOString(),
       note: note.trim() || undefined
     }
 
-    if (editData) {
-      updateTransaction(editData.id, data)
-    } else {
-      addTransaction(data)
+    try {
+      if (editData) {
+        updateTransaction(editData.id, data)
+      } else {
+        addTransaction(data)
+      }
+    } catch (err) {
+      console.error('Failed to save transaction:', err)
+      setError('Something went wrong while saving. Please try again.')
+      return
     }
 
     onClose()
@@ -83,6 +110,15 @@ export default function TransactionForm({ onClose, editData }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {error && (
+        <p
+          role="alert"
+          className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+        >
+          {error}
+        </p>
+      )}
+
       {/* Type Toggle */}
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">

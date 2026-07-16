@@ -1,8 +1,37 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import type { Transaction, Budget, Category } from '@/types'
 import { mockTransactions } from '@/data/mockData'
+
+// localStorage can throw (unavailable in private mode, quota exceeded, blocked
+// by browser settings). The default persist storage swallows these silently,
+// leaving writes lost with no signal. Wrap access so failures are logged
+// instead of disappearing, while keeping the app usable in-memory.
+const safeStorage: StateStorage = {
+    getItem: (name) => {
+        try {
+            return localStorage.getItem(name)
+        } catch (err) {
+            console.error(`Failed to read "${name}" from localStorage:`, err)
+            return null
+        }
+    },
+    setItem: (name, value) => {
+        try {
+            localStorage.setItem(name, value)
+        } catch (err) {
+            console.error(`Failed to persist "${name}" to localStorage:`, err)
+        }
+    },
+    removeItem: (name) => {
+        try {
+            localStorage.removeItem(name)
+        } catch (err) {
+            console.error(`Failed to remove "${name}" from localStorage:`, err)
+        }
+    },
+}
 
 interface FinanceState {
     transactions: Transaction[]
@@ -84,6 +113,14 @@ export const useFinanceStore = create<FinanceState>()(
 
         {
             name: 'finance-tracker-store',   // localStorage key
+            storage: createJSONStorage(() => safeStorage),
+            // Surface (rather than swallow) failures while restoring persisted
+            // state, e.g. corrupted/incompatible JSON in localStorage.
+            onRehydrateStorage: () => (_state, error) => {
+                if (error) {
+                    console.error('Failed to rehydrate finance store from localStorage:', error)
+                }
+            },
             // Uncomment below when migrating to Firebase later:
             // partialize: (state) => ({ budgets: state.budgets })
         }
