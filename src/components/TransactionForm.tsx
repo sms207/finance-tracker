@@ -1,20 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useFinanceStore } from '@/store/useFinanceStore'
 import type { Transaction, Category, TransactionType } from '@/types'
+import { EXPENSE_CATEGORIES } from '@/lib/constants'
 
 interface Props {
   onClose: () => void
   editData: Transaction | null
 }
-
-const CATEGORIES: Category[] = [
-  'Income',
-  'Food',
-  'Transport',
-  'Bills',
-  'Entertainment',
-  'Other'
-]
 
 export default function TransactionForm({ onClose, editData }: Props) {
   const addTransaction = useFinanceStore((s) => s.addTransaction)
@@ -162,7 +154,7 @@ export default function TransactionForm({ onClose, editData }: Props) {
             {type === 'income' ? (
               <option value="Income">Income</option>
             ) : (
-              CATEGORIES.filter(c => c !== 'Income').map((c) => (
+              EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

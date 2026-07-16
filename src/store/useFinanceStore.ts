@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { v4 as uuidv4 } from 'uuid'
 import type { Transaction, Budget, Category } from '@/types'
 import { mockTransactions } from '@/data/mockData'
+import { sumAmount } from '@/lib/utils'
 
 interface FinanceState {
     transactions: Transaction[]
@@ -65,21 +66,19 @@ export const useFinanceStore = create<FinanceState>()(
 
             // ── Derived Helpers ─────────────────────────────────────
             getTotalIncome: () =>
-                get().transactions
-                    .filter((t) => t.type === 'income')
-                    .reduce((sum, t) => sum + t.amount, 0),
+                sumAmount(get().transactions.filter((t) => t.type === 'income')),
 
             getTotalExpense: () =>
-                get().transactions
-                    .filter((t) => t.type === 'expense')
-                    .reduce((sum, t) => sum + t.amount, 0),
+                sumAmount(get().transactions.filter((t) => t.type === 'expense')),
 
             getBalance: () => get().getTotalIncome() - get().getTotalExpense(),
 
             getSpentByCategory: (category) =>
-                get().transactions
-                    .filter((t) => t.type === 'expense' && t.category === category)
-                    .reduce((sum, t) => sum + t.amount, 0),
+                sumAmount(
+                    get().transactions.filter(
+                        (t) => t.type === 'expense' && t.category === category
+                    )
+                ),
         }),
 
         {

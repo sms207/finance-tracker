@@ -17,6 +17,23 @@ export function formatCurrency(amount: number): string {
   }).format(amount)
 }
 
+// Format an ISO date string for display, e.g. "05 Jun 2025"
+export function formatDate(date: string): string {
+  return format(new Date(date), 'dd MMM yyyy')
+}
+
+// Return a copy of the items sorted by date, newest first
+export function sortByDateDesc<T extends { date: string }>(items: T[]): T[] {
+  return [...items].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  )
+}
+
+// Sum the amounts of a list of transactions
+export function sumAmount(transactions: Transaction[]): number {
+  return transactions.reduce((sum, t) => sum + t.amount, 0)
+}
+
 // Derive monthly bar chart data from transactions
 export function getMonthlySummary(transactions: Transaction[]): MonthlySummary[] {
   const map: Record<string, MonthlySummary> = {}

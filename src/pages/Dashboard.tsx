@@ -1,5 +1,6 @@
 import { Wallet, TrendingUp, TrendingDown } from 'lucide-react'
 import { useFinanceStore } from '@/store/useFinanceStore'
+import { sortByDateDesc } from '@/lib/utils'
 import SummaryCard from '@/components/SummaryCard'
 import MonthlyBarChart from '@/components/charts/MonthlyBarChart'
 import CategoryPieChart from '@/components/charts/CategoryPieChart'
@@ -11,9 +12,7 @@ export default function Dashboard() {
     const getTotalIncome = useFinanceStore((s) => s.getTotalIncome)
     const getTotalExpense = useFinanceStore((s) => s.getTotalExpense)
 
-    const recent = [...transactions]
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-        .slice(0, 5)
+    const recent = sortByDateDesc(transactions).slice(0, 5)
 
     return (
         <div className="space-y-6">
